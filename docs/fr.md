@@ -183,3 +183,5 @@ Pendant son absence, la station n'est vérifiée que toutes les 15 minutes.
   source : Société de transport de Montréal.
 - Vélos : flux GBFS public de BIXI Montréal.
 - Code de l'intégration : licence Apache 2.0.
+
+STM et son logo sont des marques de la Société de transport de Montréal ; BIXI est une marque de son titulaire. Cette intégration est non officielle, sans lien avec la Société de transport de Montréal ni avec BIXI Montréal, et non approuvée par elles.

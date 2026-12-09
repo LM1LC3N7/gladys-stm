@@ -173,3 +173,5 @@ station is only checked every 15 minutes.
   Société de transport de Montréal.
 - Bikes: public GBFS feed of BIXI Montréal.
 - Integration code: Apache 2.0 licence.
+
+STM and its logo are trademarks of the Société de transport de Montréal; BIXI is a trademark of its respective owner. This integration is unofficial and is not affiliated with, endorsed or sponsored by the Société de transport de Montréal or BIXI Montréal.
