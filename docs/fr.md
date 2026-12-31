@@ -122,6 +122,8 @@ virgules, un filtre de lignes après `@` et un nom après `:`.
   qu'aucun passage n'est prévu.
 - **Ligne du prochain passage**… : le numéro de ligne.
 - **Prochains passages** : un résumé, par exemple `24 3 min · 747 14 min`.
+  Une attente de plus de 2 heures se lit en heures (« ~7 h »), à partir de
+  48 heures en jours (« ~3 j »).
 
 **Métro STM** (avec une clé) : pour chaque ligne, un **état** (`Normal`,
 `Perturbé`, `Avis` ou `Inconnu`) et le **message** de la STM. La STM ne

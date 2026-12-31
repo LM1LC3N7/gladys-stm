@@ -114,6 +114,8 @@ filter after `@` and a name after `:`.
   departure is scheduled.
 - **Next departure route**…: the route number.
 - **Next departures**: a summary, e.g. `24 3 min · 747 14 min`.
+  A wait of more than 2 hours reads in hours ("~7 h"), from 48 hours in days
+  ("~3 d").
 
 **STM metro** (with a key): for each line, a **status** (`Normal`,
 `Disrupted`, `Notice` or `Unknown`) and the STM **message**. The STM publishes
