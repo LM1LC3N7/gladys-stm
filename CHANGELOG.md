@@ -10,6 +10,21 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- "STM bus approaching" trigger: it fires once per departure and threshold. It could start a scene several
+  times for one bus:
+  - in real time, when the estimate went back and forth around the threshold (6, 5, 6, 5 minutes);
+  - with the timetable (no STM key), when the bus also calls at the next pole of the crossing, or
+    twice at this one.
+- The same trigger: a bus missing from one refresh, just when it crosses the threshold, now fires at
+  the next one.
+
+### Security
+
+- `ws` 8.23.4 in the lock (GHSA-rx28-c24h-x234, memory exhaustion through retained buffers;
+  dependency of the integration SDK).
+
 ## [0.2.5] - 2026-12-09
 
 ### Changed

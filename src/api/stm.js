@@ -234,7 +234,8 @@ export async function getTripUpdates(config, { now = Date.now(), fresh = false }
  * @param {{ stopTimes: object[], timestamp?: number }} feed
  * @param {{ id: string, routes: string[] }} stop
  * @param {number} nowSeconds POSIX time
- * @returns {{ route: string, tripId: string | undefined, directionId: number | undefined,
+ * @returns {{ route: string, tripId: string | undefined,
+ *   passage: string | undefined, directionId: number | undefined,
  *   time: number, minutes: number, delaySeconds: number | undefined, realtime: boolean }[]}
  */
 export function departuresFromFeed(feed, stop, nowSeconds) {
@@ -251,6 +252,8 @@ export function departuresFromFeed(feed, stop, nowSeconds) {
     departures.push({
       route,
       tripId: stopTime.tripId,
+      // A loop calls twice at the stop in one trip: the rank of the stop tells which.
+      passage: stopTime.tripId && `${stopTime.tripId}|${stopTime.stopSequence ?? ''}`,
       directionId: stopTime.directionId,
       time: event.time,
       minutes: Math.max(0, Math.floor((event.time - nowSeconds) / 60)),

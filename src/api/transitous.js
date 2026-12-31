@@ -130,7 +130,8 @@ export async function searchStops(query) {
  * @param {string} code STM stop code
  * @param {{ count?: number }} [options]
  * @returns {Promise<{ name: string, departures: { route: string, headsign: string,
- *   tripId: string, time: number, realtime: boolean, delaySeconds: number }[] }>}
+ *   tripId: string, passage: string, elsewhere: boolean, time: number, realtime: boolean,
+ *   delaySeconds: number }[] }>}
  */
 export async function stopTimes(code, { count = 10 } = {}) {
   const payload = await getJson(
@@ -146,10 +147,19 @@ export async function stopTimes(code, { count = 10 } = {}) {
     const at = Date.parse(place.departure ?? place.arrival);
     const scheduled = Date.parse(place.scheduledDeparture ?? place.scheduledArrival);
     if (!Number.isFinite(at)) continue;
+    // The answer covers the poles next to this one too (the other side of the
+    // crossing), where the same bus may call a minute later.
+    const elsewhere = Boolean(place.stopId) && stmStopCode(place.stopId) !== code;
     departures.push({
       route: String(entry.routeShortName ?? entry.displayName ?? '').toUpperCase(),
       headsign: String(entry.headsign ?? ''),
       tripId: String(entry.tripId ?? ''),
+      // What the scenes follow: a loop calls twice at the pole in one trip.
+      passage:
+        entry.tripId && !elsewhere
+          ? `${entry.tripId}|${Number.isFinite(scheduled) ? scheduled : at}`
+          : entry.tripId,
+      elsewhere,
       time: Math.floor(at / 1000),
       realtime: entry.realTime === true,
       delaySeconds: Number.isFinite(scheduled) ? Math.round((at - scheduled) / 1000) : 0,
@@ -253,6 +263,8 @@ export async function scheduledDepartures(stop, { now = Date.now() } = {}) {
       route: departure.route,
       headsign: departure.headsign,
       tripId: departure.tripId,
+      passage: departure.passage,
+      elsewhere: departure.elsewhere,
       time: departure.time,
       minutes: Math.max(0, Math.floor((departure.time - nowSeconds) / 60)),
       delaySeconds: departure.delaySeconds,
