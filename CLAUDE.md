@@ -57,6 +57,7 @@ src/devices/bixiStation.js    one device per watched BIXI station
 src/devices/pollSchedule.js   drops the poll ticks inside the configured interval
 src/devices/stateCache.js     drops the states that did not move since the last read
 src/devices/publish.js        publishes only to the features the created device has
+src/devices/outage.js         reads that keep failing: unknown values after ~3 minutes, crossed thresholds dropped after 5
 src/devices/readings.js       last reading per device, shared with the widgets
 src/devices/refreshLoop.js    the container's own ticker over the created devices
 src/scenes/triggers.js        scene events, computed between two polls of a device

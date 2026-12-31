@@ -25,6 +25,7 @@ import {
   pollDevice,
   refreshDeviceNow,
 } from './src/devices/index.js';
+import { clearOutages, setOutageListener } from './src/devices/outage.js';
 import { clearPollSchedule } from './src/devices/pollSchedule.js';
 import { clearStateCache } from './src/devices/stateCache.js';
 import { clearPublishReports } from './src/devices/publish.js';
@@ -110,6 +111,7 @@ gladys.onConfigUpdated(async (newConfig) => {
   clearStmCache();
   clearBixiCache();
   clearPollSchedule();
+  clearOutages();
   clearReadings();
   clearStateCache();
   clearPublishReports();
@@ -182,6 +184,13 @@ async function reportConnectionStatus() {
   const { connected, message } = describeStatus(gladys, config);
   await gladys.setConnectionStatus(connected, message);
 }
+
+// A device entering or leaving an outage changes what the status line says.
+setOutageListener(() =>
+  reportConnectionStatus().catch((err) =>
+    logger.warn(`Connection status not updated: ${err.message}`),
+  ),
+);
 
 // --- Safety net for a forgotten promise --------------------------------------
 // A promise that slips through one day would, by Node's default, kill the

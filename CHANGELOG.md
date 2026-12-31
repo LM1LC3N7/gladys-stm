@@ -10,6 +10,19 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- During an outage of the STM (or Transitous, without a key), the last departures and line statuses
+  stayed on screen as if they were current, and the configuration page said "connected". After about 3
+  minutes (three failed reads in a row at least), a stop now shows 999 and "No data right now", the
+  metro lines `Unknown`, and the configuration page says so, until the next good read.
+- "STM bus approaching" could announce, once the source was back, a bus already gone, or a threshold
+  crossed up to 15 minutes earlier. A bus that left during the failure is no longer announced, and after
+  5 minutes without a good read the thresholds crossed meanwhile are dropped.
+- An empty answer of the departures feed read as "No upcoming departure". It is now a failed read.
+- A metro line that changed while the STM messages left it out is announced when it is back in them.
+  Such an event was lost.
+
 ## [0.2.8] - 2026-12-31
 
 ### Fixed

@@ -63,8 +63,9 @@ export const BIXI_EVENTS = {
 const previousReadings = new Map();
 
 /**
- * Forget the previous reading of one device: the next one starts afresh. A stop
- * keeps the thresholds already fired: the same bus is not announced twice.
+ * Forget the previous reading of one device: the next one starts afresh
+ * (a stop in a long outage, src/devices/outage.js). A stop keeps the thresholds
+ * already fired: the same bus is not announced twice.
  * @param {string} key the blueprint key
  */
 export function forgetSceneReading(key) {
@@ -77,6 +78,17 @@ export function forgetSceneReading(key) {
   dropOldPassages(previous, Date.now() / 1000);
   if (previous.length === 0) previousReadings.delete(key);
   for (const { above } of previous) above.clear();
+}
+
+/**
+ * A read of one device failed: a bus it would have shown then gone is not announced
+ * at the next good reads, when it is on the board for a few seconds more.
+ * @param {string} key the blueprint key
+ */
+export function missSceneReading(key) {
+  const previous = previousReadings.get(key);
+  if (!Array.isArray(previous)) return;
+  for (const passage of previous) passage.missed = true;
 }
 
 /** Forget the previous reading of every device (configuration change). */
@@ -129,7 +141,7 @@ const ANY_CALL = '';
  *   One passage of one run at the stop. `time`: when it was last said due (POSIX
  *   seconds); `calls`: the names its call had; `above`: the thresholds it was seen
  *   above, `fired` those announced; `readAt`: the last read of the stop, `missed`
- *   when the bus was not in it; `unsure`: known from before a configuration change;
+ *   when it failed, or the bus was not in it or had just left after that; `unsure`: known from before a configuration change;
  *   `comesBack`: whether the feed listed a later call of the run at the stop
  *   (undefined: it does not list them all); `here`: its run, once seen calling at
  *   the watched pole
@@ -215,6 +227,7 @@ export function departureCrossings(passages, departures, nowSeconds) {
   dropOldPassages(passages, nowSeconds);
   const crossings = [];
   const seen = new Set();
+  const followed = new Set();
   const here = new Set(passages.map((passage) => passage.here));
   for (const { run, elsewhere } of departures) if (!elsewhere) here.add(run);
   for (const departure of departures) {
@@ -236,6 +249,7 @@ export function departureCrossings(passages, departures, nowSeconds) {
     seen.add(passage);
     // Back on the board once gone: nothing to announce any more.
     if (passage.missed && time < nowSeconds) continue;
+    followed.add(passage);
     for (const threshold of DEPARTURE_THRESHOLDS) {
       if (departure.minutes > threshold) {
         above.add(threshold);
@@ -247,7 +261,7 @@ export function departureCrossings(passages, departures, nowSeconds) {
   }
   for (const passage of passages) {
     passage.readAt = nowSeconds;
-    passage.missed = !seen.has(passage);
+    passage.missed = !followed.has(passage);
   }
   return crossings;
 }
@@ -256,8 +270,8 @@ export function departureCrossings(passages, departures, nowSeconds) {
  * The metro events between two reads: one per line whose status changed.
  *
  * "Unknown" is a hole in the feed, not a status: a line going from disrupted
- * to unknown has not been restored, and one going from unknown to normal was
- * never down.
+ * to unknown has not been restored, and one never known before is not news. Across
+ * the hole, a line is compared with its last known status (`lastKnownLines`).
  *
  * @param {{ lines: { id: string, status: string }[] }} previous
  * @param {{ lines: { id: string, status: string, message: string }[] }} current
@@ -389,6 +403,21 @@ export function sceneEventsBetween(
 }
 
 /**
+ * The metro status to compare the next one with: a line now unknown keeps the status
+ * it had, which it may have left meanwhile.
+ * @param {{ lines: { id: string, status: string }[] } | undefined} previous
+ * @param {{ lines: { id: string, status: string }[] }} current
+ */
+function lastKnownLines(previous, current) {
+  const before = new Map((previous?.lines ?? []).map((line) => [line.id, line]));
+  return {
+    lines: current.lines.map((line) =>
+      line.status === METRO_STATUS.UNKNOWN ? (before.get(line.id) ?? line) : line,
+    ),
+  };
+}
+
+/**
  * Remember a fresh reading of a device and fire the scene events it produced.
  *
  * @param {object} gladys
@@ -404,7 +433,11 @@ export async function publishSceneEvents(gladys, blueprint, name, reading, langu
   // A stop remembers its passages, not its last board (`departureCrossings`).
   const isStop = blueprint.type === BUS_STOP_TYPE;
   const previous = previousReadings.get(blueprint.key) ?? (isStop ? [] : undefined);
-  previousReadings.set(blueprint.key, isStop ? previous : reading);
+  const isMetro = blueprint.type === METRO_TYPE;
+  previousReadings.set(
+    blueprint.key,
+    isStop ? previous : isMetro ? lastKnownLines(previous, reading) : reading,
+  );
   if (previous === undefined) {
     return;
   }

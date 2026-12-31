@@ -142,6 +142,12 @@ export function deviceName(stop, language) {
   return `${NAME_PREFIX}${known || `${LABELS[language].stop} ${stop.id}`}${routes}`;
 }
 
+/** The summary of a stop whose source has not answered for a while. */
+export const NO_DATA_SUMMARY = {
+  en: 'No data right now: departures unknown.',
+  fr: 'Pas de données pour l’instant : passages inconnus.',
+};
+
 const NO_SOURCE_MESSAGE = {
   en: 'No STM API key, and scheduled times are turned off: add a key in the configuration.',
   fr: 'Aucune clé d’API STM, et les horaires prévus sont désactivés : ajoutez une clé dans la configuration.',
@@ -157,6 +163,31 @@ export function busStopPollSeconds(config) {
   return departuresSource(config) === 'schedule'
     ? Math.max(config.departures_poll_frequency, MIN_SCHEDULE_POLL_FREQUENCY)
     : config.departures_poll_frequency;
+}
+
+/**
+ * The states of a board.
+ * @param {{ feature: (key: string) => string }} ids
+ * @param {ReturnType<import('../config.js').normalizeConfig>} config
+ * @param {{ route: string, minutes: number }[]} departures soonest first
+ * @param {string} summary
+ */
+function boardStates(ids, config, departures, summary) {
+  const states = [{ device_feature_external_id: ids.feature(SUMMARY_FEATURE), text: summary }];
+  for (let rank = 1; rank <= config.max_departures; rank += 1) {
+    const departure = departures[rank - 1];
+    states.push({
+      device_feature_external_id: ids.feature(departureFeatureKey(rank)),
+      // A sentinel rather than nothing: a stale "2 min" left over from the
+      // last read would read as a bus that is never coming.
+      state: departure ? Math.min(departure.minutes, NO_DEPARTURE_MINUTES) : NO_DEPARTURE_MINUTES,
+    });
+    states.push({
+      device_feature_external_id: ids.feature(departureRouteFeatureKey(rank)),
+      text: departure ? departure.route : '',
+    });
+  }
+  return states;
 }
 
 /**
@@ -263,34 +294,27 @@ export function createBusStopBlueprint(stop) {
       }
     },
 
+    /**
+     * Nothing known, in an outage (src/devices/outage.js): the "no departure"
+     * sentinel, no route, and a summary saying the data is missing.
+     */
+    outageStates(gladys, config) {
+      const ids = gladys.externalIds(DEVICE_TYPE, platformId);
+      return boardStates(ids, config, [], NO_DATA_SUMMARY[config.language]);
+    },
+
     async onPoll(gladys, config) {
       const ids = gladys.externalIds(DEVICE_TYPE, platformId);
       const departures = await this.read(config);
 
       logger.info(`Stop ${platformId}: ${departures.length} departure(s) upcoming`);
 
-      const states = [
-        {
-          device_feature_external_id: ids.feature(SUMMARY_FEATURE),
-          text: formatSummary(departures.slice(0, config.max_departures), config.language),
-        },
-      ];
-
-      for (let rank = 1; rank <= config.max_departures; rank += 1) {
-        const departure = departures[rank - 1];
-        states.push({
-          device_feature_external_id: ids.feature(departureFeatureKey(rank)),
-          // A sentinel rather than nothing: a stale "2 min" left over from the
-          // last read would read as a bus that is never coming.
-          state: departure
-            ? Math.min(departure.minutes, NO_DEPARTURE_MINUTES)
-            : NO_DEPARTURE_MINUTES,
-        });
-        states.push({
-          device_feature_external_id: ids.feature(departureRouteFeatureKey(rank)),
-          text: departure ? departure.route : '',
-        });
-      }
+      const states = boardStates(
+        ids,
+        config,
+        departures,
+        formatSummary(departures.slice(0, config.max_departures), config.language),
+      );
 
       const updates = changedStates(states);
       if (updates.length > 0) {

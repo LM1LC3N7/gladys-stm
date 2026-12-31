@@ -20,6 +20,7 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 import { request } from './http.js';
 import {
   decodeTripUpdates,
+  GtfsRealtimeDecodeError,
   STOP_SCHEDULE_RELATIONSHIP,
   TRIP_SCHEDULE_RELATIONSHIP,
 } from './gtfsRealtime.js';
@@ -179,6 +180,8 @@ function cacheKey(config) {
 async function readFeed(config) {
   const response = await stmRequest(config, TRIP_UPDATES_PATH, 'application/x-protobuf');
   const buffer = new Uint8Array(await response.arrayBuffer());
+  // An empty body decodes as a feed without any trip: every board would go blank.
+  if (buffer.length === 0) throw new GtfsRealtimeDecodeError('empty feed');
   const stopIds = watchedStopIds(config);
   const decoded = decodeTripUpdates(buffer, stopIds);
   logger.debug(

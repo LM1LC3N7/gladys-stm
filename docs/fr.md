@@ -160,6 +160,20 @@ Pendant son absence, la station n'est vérifiée que toutes les 15 minutes.
 - **État d'une ligne de métro** : renvoie l'état, le message de la STM et
   `normal` (vrai ou faux).
 
+**Pendant une panne :** quand la STM (ou Transitous, sans clé) ne répond plus,
+les appareils gardent leurs dernières valeurs environ 3 minutes (3 lectures en
+échec d'affilée au moins). Ensuite les arrêts affichent 999, une ligne vide et
+« Pas de données pour l'instant », le métro `Inconnu`, et le message de la
+page de configuration le dit, jusqu'à la prochaine bonne lecture. Les stations
+de vélos gardent leurs derniers nombres. Une ligne perturbée ou rétablie
+entre-temps lance ses scènes une fois, à cette lecture.
+
+Après une panne plus courte, une alerte peut partir **en retard** : « 10
+minutes » peut partir quand le bus est à 6 minutes. Dans le message de votre
+scène, utilisez {{minutes}}, l'attente réelle, plutôt qu'un nombre écrit à la
+main. Au-delà de 5 minutes, « Autobus STM imminent » n'annonce pas en retard
+les seuils franchis entre-temps, et un bus déjà parti n'est jamais annoncé.
+
 ## Dépannage
 
 | Message ou symptôme                                    | Que faire                                                                                                                                             |
