@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-31
+
 ### Fixed
 
 - Without an STM key, a stop listed the scheduled buses of the poles around it as its own (Transitous
@@ -115,7 +117,8 @@ the notes of the version's GitHub Release.
   devices, what a key would add).
 - A step-by-step guide to get the STM key in the user documentation.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.3...v0.2.4
