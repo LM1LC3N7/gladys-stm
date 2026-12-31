@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-31
+
 ### Fixed
 
 - During an outage of the STM (or Transitous, without a key), the last departures and line statuses
@@ -139,7 +141,8 @@ the notes of the version's GitHub Release.
   devices, what a key would add).
 - A step-by-step guide to get the STM key in the user documentation.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.8...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.5...v0.2.6
