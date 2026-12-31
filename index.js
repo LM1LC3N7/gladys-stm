@@ -32,7 +32,7 @@ import { clearReadings } from './src/devices/readings.js';
 import { startRefreshLoop, stopRefreshLoop } from './src/devices/refreshLoop.js';
 import { clearStmCache } from './src/api/stm.js';
 import { clearBixiCache } from './src/api/bixi.js';
-import { clearSceneMemory } from './src/scenes/triggers.js';
+import { forgetSceneReadings } from './src/scenes/triggers.js';
 import { SCENE_ACTIONS } from './src/scenes/actions.js';
 import { WIDGETS } from './src/widgets/index.js';
 
@@ -113,7 +113,7 @@ gladys.onConfigUpdated(async (newConfig) => {
   clearReadings();
   clearStateCache();
   clearPublishReports();
-  clearSceneMemory();
+  forgetSceneReadings();
   // The house, the number of suggestions or the key (names) may have changed.
   await refreshSuggestions(gladys, config);
   await publishDevices();

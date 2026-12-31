@@ -95,6 +95,7 @@ test('scheduled departures have the shape of the real-time board', async () => {
       ['107', 4, false, 'Nord'],
     ],
   );
+  assert.ok(board.every(({ run, passage }) => run && passage));
   const filtered = await scheduledDepartures({ id: '52743', routes: ['107'] }, { now: NOW });
   assert.deepEqual(
     filtered.map((departure) => departure.route),

@@ -157,3 +157,21 @@ test('the refusals of the API hub become messages the user can act on', async ()
   );
   assert.equal(stmErrorFor(503, 'Service Unavailable', '/x').userMessage, undefined);
 });
+
+test('the calls of a trip are told apart by their rank, when the feed gives it', () => {
+  const calls = [3, undefined].map((stopSequence, index) => ({
+    stopId: '1',
+    stopSequence,
+    tripId: 'T',
+    routeId: '24',
+    departure: { time: NOW + 60 * (index + 1) },
+  }));
+  const board = departuresFromFeed({ stopTimes: calls }, { id: '1', routes: [] }, NOW);
+  assert.deepEqual(
+    board.map(({ run, passage, comesBack }) => [run, passage, comesBack]),
+    [
+      ['T', 'T|3', false],
+      ['T', undefined, false],
+    ],
+  );
+});

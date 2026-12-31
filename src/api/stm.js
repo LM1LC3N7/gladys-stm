@@ -253,7 +253,14 @@ export function departuresFromFeed(feed, stop, nowSeconds) {
       route,
       tripId: stopTime.tripId,
       // A loop calls twice at the stop in one trip: the rank of the stop tells which.
-      passage: stopTime.tripId && `${stopTime.tripId}|${stopTime.stopSequence ?? ''}`,
+      // Without it, the time does.
+      run: stopTime.tripId,
+      passage:
+        stopTime.stopSequence === undefined
+          ? undefined
+          : `${stopTime.tripId}|${stopTime.stopSequence}`,
+      // Every call is on the board, a later one too.
+      comesBack: false,
       directionId: stopTime.directionId,
       time: event.time,
       minutes: Math.max(0, Math.floor((event.time - nowSeconds) / 60)),

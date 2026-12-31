@@ -19,11 +19,19 @@ the notes of the version's GitHub Release.
     twice at this one.
 - The same trigger: a bus missing from one refresh, just when it crosses the threshold, now fires at
   the next one.
+- The same trigger, with the timetable: a bus first seen at the next pole of the crossing, before
+  the watched one is among the departures listed, is announced once.
+- The same trigger: when the feed does not number the calls of a trip, both passages of a loop are
+  announced.
+- The same trigger: a saved configuration does not announce the same bus again.
+- The same trigger: a bus missing from the board, then back on it just after its departure, is not
+  announced any more.
 
 ### Security
 
-- `ws` 8.23.4 in the lock (GHSA-rx28-c24h-x234, memory exhaustion through retained buffers;
-  dependency of the integration SDK).
+- `ws` 8.23.4 in the lock (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr,
+  GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525; dependency of the integration SDK);
+  the development tools updated there too (`npm audit`: 0).
 
 ## [0.2.5] - 2026-12-09
 

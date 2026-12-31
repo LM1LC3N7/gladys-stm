@@ -153,12 +153,16 @@ export async function stopTimes(code, { count = 10 } = {}) {
     departures.push({
       route: String(entry.routeShortName ?? entry.displayName ?? '').toUpperCase(),
       headsign: String(entry.headsign ?? ''),
-      tripId: String(entry.tripId ?? ''),
-      // What the scenes follow: a loop calls twice at the pole in one trip.
-      passage:
-        entry.tripId && !elsewhere
-          ? `${entry.tripId}|${Number.isFinite(scheduled) ? scheduled : at}`
-          : entry.tripId,
+      // The GTFS trip_id, as in the real-time feed; `run` holds the day too.
+      tripId: String(entry.tripId ?? '')
+        .split(STM_PREFIX)
+        .at(-1),
+      run: entry.tripId,
+      // What the scenes follow: a loop calls twice at the pole in one trip. At
+      // the poles next to it, the time tells.
+      passage: elsewhere
+        ? undefined
+        : `${entry.tripId}|${Number.isFinite(scheduled) ? scheduled : at}`,
       elsewhere,
       time: Math.floor(at / 1000),
       realtime: entry.realTime === true,
@@ -263,6 +267,7 @@ export async function scheduledDepartures(stop, { now = Date.now() } = {}) {
       route: departure.route,
       headsign: departure.headsign,
       tripId: departure.tripId,
+      run: departure.run,
       passage: departure.passage,
       elsewhere: departure.elsewhere,
       time: departure.time,
