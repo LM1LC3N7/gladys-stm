@@ -12,3 +12,5 @@
 ## Next patch
 
 Next patch: retry once an event Gladys refuses (rule 3 of _lots/lot33/regle-scenes.md); a restart forgets the thresholds already sent
+
+Next patch: the next bus several days away reads « ~5200 min » (summary, widget, scene action): see _lots/hors-lot/review-voisins-r1.md; a pole drawn at the place of another network's stop still shows its buses (55096)
