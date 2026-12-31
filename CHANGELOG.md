@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-31
+
 ### Fixed
 
 - "STM bus approaching" trigger: it fires once per departure and threshold. It could start a scene several
@@ -104,7 +106,8 @@ the notes of the version's GitHub Release.
   devices, what a key would add).
 - A step-by-step guide to get the STM key in the user documentation.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.2...v0.2.3
