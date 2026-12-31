@@ -220,7 +220,7 @@ export function departureCrossings(passages, departures, nowSeconds) {
   for (const departure of departures) {
     const { run, tripId, time, comesBack, passage: call } = departure;
     if (!run) continue;
-    // The timetable also lists the poles next to this one: a bus calling at both
+    // The timetable may also list a pole drawn at the same place: a bus calling at both
     // is followed here only, not announced once per pole.
     if (departure.elsewhere && here.has(run)) continue;
     let passage = findPassage(passages, departure, nowSeconds, seen);

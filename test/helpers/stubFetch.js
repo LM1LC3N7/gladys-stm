@@ -8,7 +8,8 @@
 // A route is either:
 //   - a plain object / array: a 200 JSON body;
 //   - a Uint8Array: a 200 binary body (a GTFS-Realtime feed);
-//   - { status, body }: any status, with a text body (an STM refusal).
+//   - { status, body }: any status, with a text body (an STM refusal);
+//   - a function of the URL, answering one of those.
 // -----------------------------------------------------------------------------
 
 const realFetch = globalThis.fetch;
@@ -27,7 +28,7 @@ export function stubFetch(routes) {
     if (!match) {
       throw new Error(`Unexpected request: ${href}`);
     }
-    const route = routes[match];
+    const route = typeof routes[match] === 'function' ? routes[match](href) : routes[match];
     const explicit =
       route && typeof route === 'object' && 'status' in route && !(route instanceof Uint8Array);
     const status = explicit ? route.status : 200;

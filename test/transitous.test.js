@@ -147,3 +147,28 @@ test('distances', () => {
   const oneKmNorth = { lat: HOME.lat + 1 / 111.2, lon: HOME.lon };
   assert.ok(Math.abs(distanceMeters(HOME, oneKmNorth) - 1000) < 5);
 });
+
+test('a quiet pole next to a busy one shows its own buses only, in one request', async () => {
+  // Transitous at a crossing: it answers for the poles around too, soonest first and
+  // `n` at most, unless asked for this one only (as measured on 2026-12-31).
+  const calls = stubFetch({
+    '/v5/stoptimes': (href) => {
+      const query = new URL(href).searchParams;
+      const alone = query.get('radius') === '1' && query.get('exactRadius') === 'true';
+      const busy = Array.from({ length: 30 }, (_, i) => ({ minutes: 1 + 3 * i, pole: '51710' }));
+      const listed = [{ minutes: 125, route: '368', pole: '51713' }, ...(alone ? [] : busy)]
+        .sort((a, b) => a.minutes - b.minutes)
+        .slice(0, Number(query.get('n')));
+      const payload = stopTimesPayload(NOW, listed, 'Laurier / du Parc');
+      payload.stopTimes.forEach(({ place }, i) => (place.stopId = `ca-qc-STM_${listed[i].pole}`));
+      return payload;
+    },
+  });
+  const board = await scheduledDepartures({ id: '51713', routes: [] }, { now: NOW });
+  assert.deepEqual(
+    board.map(({ route, minutes, elsewhere }) => [route, minutes, elsewhere]),
+    [['368', 125, false]],
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(formatRoutes(await describeStop('51713', { now: NOW })), '368 → Est');
+});

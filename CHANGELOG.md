@@ -10,6 +10,15 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Without an STM key, a stop listed the scheduled buses of the poles around it as its own (Transitous
+  answers for them too), and a quiet pole next to a busy one could miss its own, as the 368 at Laurier /
+  du Parc (51713). Only the pole itself is asked now, for the departures and for the routes
+  shown with a suggested stop. The number of requests does not change.
+  A stop that you filter on a route calling only at the pole across the street now says 999:
+  use the code on the sign of that pole. "STM bus approaching" does not start for those buses any more.
+
 ## [0.2.6] - 2026-12-31
 
 ### Fixed

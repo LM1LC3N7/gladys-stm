@@ -122,6 +122,12 @@ export async function searchStops(query) {
     .filter((stop) => stop.code && !seen.has(stop.code) && seen.add(stop.code));
 }
 
+// Only the stop itself: by default Transitous answers for the stops around it
+// too (the other side of the street, the next bay), and a busy one fills the answer:
+// the quiet stop next to it would read as empty. One metre: some poles are drawn
+// two metres apart.
+const THIS_STOP_ONLY = '&radius=1&exactRadius=true';
+
 /**
  * The next departures of a stop, from the STM timetable as Transitous holds
  * it (real time only when Transitous has it, which it did not for the STM
@@ -135,7 +141,7 @@ export async function searchStops(query) {
  */
 export async function stopTimes(code, { count = 10 } = {}) {
   const payload = await getJson(
-    `/v5/stoptimes?stopId=${encodeURIComponent(STM_PREFIX + code)}&n=${count}`,
+    `/v5/stoptimes?stopId=${encodeURIComponent(STM_PREFIX + code)}&n=${count}${THIS_STOP_ONLY}`,
   );
   const entries = Array.isArray(payload?.stopTimes) ? payload.stopTimes : [];
   const departures = [];
@@ -147,8 +153,8 @@ export async function stopTimes(code, { count = 10 } = {}) {
     const at = Date.parse(place.departure ?? place.arrival);
     const scheduled = Date.parse(place.scheduledDeparture ?? place.scheduledArrival);
     if (!Number.isFinite(at)) continue;
-    // The answer covers the poles next to this one too (the other side of the
-    // crossing), where the same bus may call a minute later.
+    // A pole drawn at the very same place still comes with this one; the same bus
+    // may call there a minute later.
     const elsewhere = Boolean(place.stopId) && stmStopCode(place.stopId) !== code;
     departures.push({
       route: String(entry.routeShortName ?? entry.displayName ?? '').toUpperCase(),
