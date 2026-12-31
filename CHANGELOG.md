@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-31
+
 ### Fixed
 
 - A bus several hours or days away read in minutes ("~5200 min"). In the summary, on the dashboard card
@@ -124,7 +126,8 @@ the notes of the version's GitHub Release.
   devices, what a key would add).
 - A step-by-step guide to get the STM key in the user documentation.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.7...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.8...HEAD
+[0.2.8]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/LM1LC3N7/gladys-stm/compare/v0.2.4...v0.2.5
